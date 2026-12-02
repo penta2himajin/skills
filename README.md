@@ -106,7 +106,7 @@ Cursor 用の3つのスキルは、スクリプトを直接実行しても使え
 - `precompact.sh` は、save の書き方の規則と記録の構成を compaction の要約への追加指示として出力する。PreCompact フックの標準出力が要約の指示に追加されるのは文書化されていない挙動で、Claude Code 2.1.308 で確かめた。挙動がなくなっても、通常の要約に戻るだけである。標準出力があると事前に用意された要約が使われないため、compaction は遅くなる。
 - 記録は `~/.claude/projects/<作業ディレクトリ>/save/` に置き、そのディレクトリの git リポジトリにコミットする。リポジトリがなければ作る。`git` が要る。
 
-`nudge.sh` と `guard.sh` は、コンテキスト量が auto-compact のウィンドウの 50%（環境変数 `SAVE_NUDGE_PERCENT` で変更できる）を超えたセッションを、compaction か `/clear` まで自動保存モードにする。
+`nudge.sh` と `guard.sh` は、コンテキスト量がしきい値を超えたセッションを、compaction か `/clear` まで自動保存モードにする。既定のしきい値は auto-compact のウィンドウの 80% で、400K のウィンドウなら 320K になる。この割合は環境変数 `SAVE_NUDGE_PERCENT` で変更できる。環境変数 `SAVE_NUDGE_TOKENS` にトークン数（`300000` か `300k`）を指定すると、割合による指定の代わりにその値がしきい値になる。
 
 - `nudge.sh`（UserPromptSubmit）は、初めてしきい値を超えたターンで `/save` の実行を指示し、以後のターンでは記録の更新とコミットを指示する。どのターンでも、応答の最後に `/compact` か `/clear` を勧めさせる。
 - `guard.sh`（Stop）は、そのターンに `finish.sh commit` が実行されていなければ、応答の終了を一度だけ止めて記録の更新を指示する。終了させるときは、`/compact` か `/clear` の実行を促す文をユーザーに表示する。
