@@ -106,19 +106,23 @@ Cursor 用の3つのスキルは、スクリプトを直接実行しても使え
 - `precompact.sh` は、save の書き方の規則と記録の構成を compaction の要約への追加指示として出力する。PreCompact フックの標準出力が要約の指示に追加されるのは文書化されていない挙動で、Claude Code 2.1.308 で確かめた。挙動がなくなっても、通常の要約に戻るだけである。標準出力があると事前に用意された要約が使われないため、compaction は遅くなる。
 - 記録は `~/.claude/projects/<作業ディレクトリ>/save/` に置き、そのディレクトリの git リポジトリにコミットする。リポジトリがなければ作る。`git` が要る。
 
-`nudge.sh` と `guard.sh` は、コンテキストの使用率が 50%（環境変数 `SAVE_NUDGE_PERCENT` で変更できる）を超えたセッションを、compaction か `/clear` まで自動保存モードにする。
+`nudge.sh` と `guard.sh` は、コンテキスト量が auto-compact のウィンドウの 50%（環境変数 `SAVE_NUDGE_PERCENT` で変更できる）を超えたセッションを、compaction か `/clear` まで自動保存モードにする。
 
 - `nudge.sh`（UserPromptSubmit）は、初めてしきい値を超えたターンで `/save` の実行を指示し、以後のターンでは記録の更新とコミットを指示する。どのターンでも、応答の最後に `/compact` か `/clear` を勧めさせる。
 - `guard.sh`（Stop）は、そのターンに `finish.sh commit` が実行されていなければ、応答の終了を一度だけ止めて記録の更新を指示する。終了させるときは、`/compact` か `/clear` の実行を促す文をユーザーに表示する。
 - モードの状態は `~/.claude/save/.over-<セッション ID>` に置く。compaction では `restore.sh` がこれを削除する。`/clear` ではセッション ID が変わるので、新しいセッションは自動保存モードにならない。
 
-使用率は `~/.claude/statusline/ctx/<セッション ID>.pct` から読むので、ステータスラインのスクリプトでこのファイルを書き出しておく必要がある。
+auto-compact のウィンドウは、compaction が起きるまでに使えるトークン数で、`window.sh` が Claude Code と同じ優先順位で求める。環境変数 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`、設定ファイルの `modelSettings.<モデル>.autoCompactWindow`（`/autocompact` が保存する値）、`autoCompactWindow` の順に参照し、どれもなければ既定の `auto` とみなす。Claude Code 2.1.334 から、1M のモデルの `auto` は 400K である。ステータスラインの `used_percentage` はモデルのウィンドウ（1M）に対する割合なので、判定には使わない。400K のウィンドウでは、`used_percentage` が 40% に達する前に compaction が起きる。
+
+コンテキスト量、モデルのウィンドウ、モデル ID は `~/.claude/statusline/ctx/<セッション ID>.json` から読むので、ステータスラインのスクリプトでこのファイルを書き出しておく必要がある。
 
 ```sh
 input=$(cat)
 sid=$(printf '%s' "$input" | jq -r '.session_id // empty')
-pct=$(printf '%s' "$input" | jq -r '.context_window.used_percentage // empty')
-[ -n "$sid" ] && [ -n "$pct" ] && mkdir -p "$HOME/.claude/statusline/ctx" && printf '%.0f' "$pct" >"$HOME/.claude/statusline/ctx/$sid.pct"
+[ -n "$sid" ] && mkdir -p "$HOME/.claude/statusline/ctx" && printf '%s' "$input" | jq -c '
+  {tokens: (.context_window.current_usage | (.input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)),
+   size: .context_window.context_window_size, model: .model.id, cwd: (.workspace.current_dir // .cwd)}
+  | select(.tokens != null)' >"$HOME/.claude/statusline/ctx/$sid.json"
 ```
 
 ## 設定の例

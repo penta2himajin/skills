@@ -13,10 +13,10 @@ if [ "$active" != true ] && { [ ! -f "$stamp" ] || [ "$turn" -nt "$stamp" ]; }; 
   jq -n '{decision:"block", reason:"自動保存モードで、このターンの記録がまだコミットされていない。save スキルの「書き出しの手順」の 1、3〜5 に従い、記録を更新してコミットする（記録がなければ 1〜5）。終えたら、/compact か /clear の実行を勧める一行だけを書いて終える。"}'
   exit 0
 fi
-pct=$(cat "$HOME/.claude/statusline/ctx/$sid.pct" 2>/dev/null)
+state=$(head -1 "$dir/.over-$sid" 2>/dev/null)
 if [ -f "$stamp" ] && [ ! "$turn" -nt "$stamp" ]; then
   saved="記録は保存済みなので、"
 else
   saved="記録の更新に失敗している。/save を実行してから、"
 fi
-jq -n --arg m "コンテキストの使用率は${pct:-?}%。${saved}/compact か /clear を実行してください。" '{systemMessage:$m}'
+jq -n --arg m "${state:-コンテキスト量は不明}。${saved}/compact か /clear を実行してください。" '{systemMessage:$m}'
