@@ -125,7 +125,7 @@ auto-compact のウィンドウは、compaction が起きるまでに使える�
 このステータスラインは、ディレクトリとブランチ、モデル、コンテキスト量、レート制限、記録の最終更新時刻を1行で表示する。コンテキスト量は auto-compact のウィンドウに対する値で、`ctx 225K/400K (56%)` のように表示する。60% から黄、`SAVE_NUDGE_PERCENT`（既定 80%）から赤で表示する。レート制限は 5 時間と週の使用率とリセットまでの時間を `5h 42% (2h01m) / wk 61% (3d)` のように表示し、75% から黄、90% から赤で表示する。自動保存モードの間は、末尾に `⚠ /compact or /clear` を追加する。
 
 ```text
-Opus 5.5 (high) | skills (master) | ctx 225K/400K (56%) | last saved: 12m ago
+~/repos/skills (master) | Opus 5.5 (high) | ctx 225K/400K (56%) | 5h 42% (2h01m) / wk 61% (3d) | last saved: 12m ago
 ```
 
 自分のステータスラインを使い続けたい場合は、そのスクリプトから `statusline.sh` に入力の JSON を渡して、表示を任せる。あるいは、自分のスクリプトで同じ形式の `ctx/<セッション ID>.json`（`tokens`、`size`、`model`、`cwd` のキーを含む JSON）を書き出してもよい。
