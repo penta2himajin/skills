@@ -128,6 +128,14 @@ auto-compact のウィンドウは、compaction が起きるまでに使える�
 ~/repos/skills (master) | Opus 5.5 (high) | ctx 225K/400K (56%) | 5h 42% (2h01m) / wk 61% (3d) | last saved: 12m ago
 ```
 
+ディレクトリは、ホームディレクトリの部分を `~` に置き換えたパスで表示する。環境変数 `SAVE_STATUSLINE_SHORTENED` を `1` にすると、ディレクトリ名だけを表示する（`skills (master)`）。設定の `env` に追加するか、`statusLine` のコマンドで指定する。
+
+```json
+{
+  "statusLine": { "type": "command", "command": "SAVE_STATUSLINE_SHORTENED=1 sh \"$HOME/.claude/skills/save/scripts/statusline.sh\"" }
+}
+```
+
 自分のステータスラインを使い続けたい場合は、そのスクリプトから `statusline.sh` に入力の JSON を渡して、表示を任せる。あるいは、自分のスクリプトで同じ形式の `ctx/<セッション ID>.json`（`tokens`、`size`、`model`、`cwd` のキーを含む JSON）を書き出してもよい。
 
 ## 設定の例
