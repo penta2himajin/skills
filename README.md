@@ -56,7 +56,7 @@ Cursor 用の3つのスキルは、スクリプトを直接実行しても使え
 ## スキルごとの前提条件
 
 - **antigravity-cli**: Antigravity CLI（`agy`）とそのログイン
-- **save**: 下の「save のフック」の設定。`jq`、`python3`、`git`
+- **save**: 下の「save のフック」にあるフックとステータスラインの設定。`jq`、`python3`、`git`
 - **codex-cli**: ChatGPT デスクトップ版か Codex CLI と、ChatGPT のログイン
 - **opencode-go**: OpenCode CLI と OpenCode Go の認証
 - **ollama-cli**: Ollama と、クラウドモデル用の `ollama signin`
@@ -114,16 +114,21 @@ Cursor 用の3つのスキルは、スクリプトを直接実行しても使え
 
 auto-compact のウィンドウは、compaction が起きるまでに使えるトークン数で、`window.sh` が Claude Code と同じ優先順位で求める。環境変数 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`、設定ファイルの `modelSettings.<モデル>.autoCompactWindow`（`/autocompact` が保存する値）、`autoCompactWindow` の順に参照し、どれもなければ既定の `auto` とみなす。Claude Code 2.1.334 から、1M のモデルの `auto` は 400K である。ステータスラインの `used_percentage` はモデルのウィンドウ（1M）に対する割合なので、判定には使わない。400K のウィンドウでは、`used_percentage` が 40% に達する前に compaction が起きる。
 
-コンテキスト量、モデルのウィンドウ、モデル ID は `~/.claude/statusline/ctx/<セッション ID>.json` から読むので、ステータスラインのスクリプトでこのファイルを書き出しておく必要がある。
+`nudge.sh` は、コンテキスト量、モデルのウィンドウ、モデル ID を `~/.claude/statusline/ctx/<セッション ID>.json` から読む。このファイルは、save に同梱のステータスライン（`statusline.sh`）が書き出す。`~/.claude/settings.json` に次の設定を追加する。
 
-```sh
-input=$(cat)
-sid=$(printf '%s' "$input" | jq -r '.session_id // empty')
-[ -n "$sid" ] && mkdir -p "$HOME/.claude/statusline/ctx" && printf '%s' "$input" | jq -c '
-  {tokens: (.context_window.current_usage | (.input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)),
-   size: .context_window.context_window_size, model: .model.id, cwd: (.workspace.current_dir // .cwd)}
-  | select(.tokens != null)' >"$HOME/.claude/statusline/ctx/$sid.json"
+```json
+{
+  "statusLine": { "type": "command", "command": "sh \"$HOME/.claude/skills/save/scripts/statusline.sh\"" }
+}
 ```
+
+このステータスラインは、モデル、ディレクトリとブランチ、コンテキスト量、記録の最終更新時刻を1行で表示する。コンテキスト量は auto-compact のウィンドウに対する値で、`ctx 225K/400K (56%)` のように表示する。自動保存モードの間は、末尾に `⚠ /compact or /clear` を追加する。
+
+```text
+Opus 5.5 (high) | skills (master) | ctx 225K/400K (56%) | last saved: 12m ago
+```
+
+自分のステータスラインを使い続けたい場合は、そのスクリプトから `statusline.sh` に入力の JSON を渡して、表示を任せる。あるいは、自分のスクリプトで同じ形式の `ctx/<セッション ID>.json`（`tokens`、`size`、`model`、`cwd` のキーを含む JSON）を書き出してもよい。
 
 ## 設定の例
 

@@ -64,5 +64,5 @@ SessionStart フックが注入した記録は、前の自分が書いた未検�
 - コミット: `scripts/finish.sh commit` が、記録のディレクトリの git リポジトリ（なければ作る）に `save/` をコミットする。
 - 読み戻し: `scripts/restore.sh`（SessionStart）が記録を注入する。compact では同じセッションの記録を、startup / resume / clear では `finish.sh` が置いた `save-pending` ファイルが指す記録を一度だけ注入する。その記録が 24 時間より古ければ注入しない。注入は 9,000 文字まで。
 - 要約の誘導: `scripts/precompact.sh`（PreCompact）が、この「書き方の規則」と記録の構成を compaction の要約への追加指示として出力する。
-- 自動保存モード: コンテキスト量が auto-compact のウィンドウの 80%（環境変数で変更できる）を超えると、`scripts/nudge.sh`（UserPromptSubmit）が compaction か `/clear` まで毎ターン、記録を更新し、`/compact` や `/clear` を推奨するよう指示する。auto-compact のウィンドウは `scripts/window.sh` が設定から求め、1M のモデルの既定値は 400K である。`scripts/guard.sh`（Stop）は、そのターンに手順 5 のコミットがなければ応答の終了を一度だけ止める。ステータスラインのスクリプトがコンテキスト量をファイルに書き込む。
+- 自動保存モード: コンテキスト量が auto-compact のウィンドウの 80%（環境変数で変更できる）を超えると、`scripts/nudge.sh`（UserPromptSubmit）が compaction か `/clear` まで毎ターン、記録を更新し、`/compact` や `/clear` を推奨するよう指示する。auto-compact のウィンドウは `scripts/window.sh` が設定から求め、1M のモデルの既定値は 400K である。`scripts/guard.sh`（Stop）は、そのターンに手順 5 のコミットがなければ応答の終了を一度だけ止める。コンテキスト量は、ステータスラインの `scripts/statusline.sh` がファイルに書き込む。
 - 設計の根拠: [references/anthropic-docs.md](references/anthropic-docs.md)、[references/context-research.md](references/context-research.md)、[references/github-skills.md](references/github-skills.md)
