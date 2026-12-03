@@ -30,8 +30,10 @@ effort=$(get '.effort.level')
 
 out=
 if [ -n "$cwd" ]; then
-  case "$cwd" in
-    "$HOME"|"$HOME"/*) shown="~${cwd#"$HOME"}" ;;
+  # 既定ではホームディレクトリの部分を ~ に置き換えたパスを表示し、SAVE_STATUSLINE_SHORTENED=1 ならディレクトリ名だけを表示する。
+  case "${SAVE_STATUSLINE_SHORTENED:-}:$cwd" in
+    1:*) shown=$(basename "$cwd") ;;
+    *:"$HOME"|*:"$HOME"/*) shown="~${cwd#"$HOME"}" ;;
     *) shown=$cwd ;;
   esac
   out="$(c 34 "$shown")"
