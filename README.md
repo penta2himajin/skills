@@ -140,7 +140,7 @@ auto-compact のウィンドウは、compaction が起きるまでに使える�
 
 ## 設定の例
 
-- [examples/AGENTS.example.md](examples/AGENTS.example.md): i-have-adhd と japanese-tech-writing を併用するときの、エージェントに共通の AGENTS.md と Claude Code 用の `~/.claude/CLAUDE.md`。返答の構成と文の書き方で、従うスキルを分ける。エージェントごとの置き場所と import 記法の対応は [docs/agents-md.md](docs/agents-md.md) にまとめてある
+- [examples/AGENTS.example.md](examples/AGENTS.example.md): i-have-adhd と japanese-tech-writing を併用するときの、エージェントに共通の AGENTS.md と Claude Code 用の `~/.claude/CLAUDE.md`。返答の構成と文の書き方で、従うスキルを分ける。返答の言語、作業の進め方、調べものの規則も含む。エージェントごとの置き場所と import 記法の対応は [docs/agents-md.md](docs/agents-md.md) にまとめてある
 
 ## ライセンス
 
