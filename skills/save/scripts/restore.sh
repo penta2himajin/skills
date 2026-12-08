@@ -11,8 +11,12 @@ if [ "$src" = compact ]; then
   # 自動保存モード（nudge.sh）を解除する。コンテキスト量はステータスラインの次の描画まで古い値が残るので、それも消す。
   rm -f "$HOME/.claude/save/.over-$sid" "$HOME/.claude/save/.turn-$sid" "$HOME/.claude/save/.stamp-$sid" \
     "$HOME/.claude/statusline/ctx/$sid.json"
+  # precompact.sh が残した compaction の契機。auto なら、作業の途中で圧縮されたので、止まらずに続けさせる。
+  trigger=$(cat "$HOME/.claude/save/.compact-$sid" 2>/dev/null)
+  rm -f "$HOME/.claude/save/.compact-$sid"
   rec="$proj/save/$sid.md"
   how="compaction 前に /save で書いた記録"
+  [ "$trigger" = auto ] && how="auto-compact で作業の途中に圧縮された。圧縮の直前にしていた作業（ユーザーの最新の依頼への対応を含む）は、save スキルの「記録から再開した場合」の照合を手短に済ませたうえで、再開の報告で止まらずに続ける。ユーザーの判断を待っている項目には着手しない。以下は、compaction 前に /save で書いた記録"
 else
   flag="$proj/save-pending"
   [ -f "$flag" ] || exit 0

@@ -110,7 +110,9 @@ Cursor 用の3つのスキルは、スクリプトを直接実行しても使え
 
 - `nudge.sh`（UserPromptSubmit）は、初めてしきい値を超えたターンで `/save` の実行を指示し、以後のターンでは記録の更新とコミットを指示する。どのターンでも、応答の最後に `/compact` か `/clear` を勧めさせる。
 - `guard.sh`（Stop）は、そのターンに `finish.sh commit` が実行されていなければ、応答の終了を一度だけ止めて記録の更新を指示する。終了させるときは、`/compact` か `/clear` の実行を促す文をユーザーに表示する。
+- 環境変数 `SAVE_SUGGEST_COMPACT` を `0` にすると、`/compact` と `/clear` を勧めなくなる。compaction を auto-compact に任せ、記録の更新だけを続けたい場合に使う。`guard.sh` は記録の更新に失敗したときだけメッセージを表示し、ステータスラインは `⚠ /compact or /clear` の代わりに `autosave` と表示する。
 - モードの状態は `~/.claude/save/.over-<セッション ID>` に置く。compaction では `restore.sh` がこれを削除する。`/clear` ではセッション ID が変わるので、新しいセッションは自動保存モードにならない。
+- auto-compact の後は、`restore.sh` が記録の先頭に、圧縮の直前にしていた作業を止まらずに続けるよう指示を追加する。compaction の契機（auto か manual）は、`precompact.sh` が `~/.claude/save/.compact-<セッション ID>` に残す。
 
 auto-compact のウィンドウは、compaction が起きるまでに使えるトークン数で、`window.sh` が Claude Code と同じ優先順位で求める。環境変数 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`、設定ファイルの `modelSettings.<モデル>.autoCompactWindow`（`/autocompact` が保存する値）、`autoCompactWindow` の順に参照し、どれもなければ既定の `auto` とみなす。Claude Code 2.1.334 から、1M のモデルの `auto` は 400K である。ステータスラインの `used_percentage` はモデルのウィンドウ（1M）に対する割合なので、判定には使わない。400K のウィンドウでは、`used_percentage` が 40% に達する前に compaction が起きる。
 
