@@ -109,7 +109,11 @@ case "$mtime" in
     out="$out | $(c 2 "last saved: $ago")"
     ;;
 esac
-# 自動保存モード（nudge.sh）の間は、/compact か /clear を促す。
-[ -n "$sid" ] && [ -f "$HOME/.claude/save/.over-$sid" ] && out="$out | $(c 31 "⚠ /compact or /clear")"
+# 自動保存モード（nudge.sh）の間は、/compact か /clear を促す。SAVE_SUGGEST_COMPACT=0 なら、モードに入っていることだけを示す。
+if [ -n "$sid" ] && [ -f "$HOME/.claude/save/.over-$sid" ]; then
+  if [ "${SAVE_SUGGEST_COMPACT:-1}" = 0 ]; then out="$out | $(c 33 "autosave")"
+  else out="$out | $(c 31 "⚠ /compact or /clear")"
+  fi
+fi
 
 printf '%s\n' "$out"

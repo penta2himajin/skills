@@ -16,6 +16,8 @@ SessionStart フックが注入した記録は、前の自分が書いた未検�
 5. 「未完了」のうち出所が「Claude の判断」の項目は、着手する前に根拠を確かめる。
 6. ユーザーに、記録から再開したこと、照合で食い違った点、次の一手を短く伝える。
 
+auto-compact で作業の途中に圧縮された場合は、フックが注入する記録の先頭にその旨が書かれている。このときは 1〜5 を手短に済ませ、6 は一行の報告にとどめて、圧縮の直前にしていた作業をそのまま続ける。ユーザーの判断を待っている項目には着手しない。
+
 ## 書き出しの手順
 
 起動時点の状態:
@@ -63,6 +65,6 @@ SessionStart フックが注入した記録は、前の自分が書いた未検�
 - 記録の場所: `~/.claude/projects/<作業ディレクトリ>/save/<セッション ID>.md`。transcript と同じディレクトリに置く。
 - コミット: `scripts/finish.sh commit` が、記録のディレクトリの git リポジトリ（なければ作る）に `save/` をコミットする。
 - 読み戻し: `scripts/restore.sh`（SessionStart）が記録を注入する。compact では同じセッションの記録を、startup / resume / clear では `finish.sh` が置いた `save-pending` ファイルが指す記録を一度だけ注入する。その記録が 24 時間より古ければ注入しない。注入は 9,000 文字まで。
-- 要約の誘導: `scripts/precompact.sh`（PreCompact）が、この「書き方の規則」と記録の構成を compaction の要約への追加指示として出力する。
-- 自動保存モード: コンテキスト量が auto-compact のウィンドウの 80%（環境変数で変更できる）を超えると、`scripts/nudge.sh`（UserPromptSubmit）が compaction か `/clear` まで毎ターン、記録を更新し、`/compact` や `/clear` を推奨するよう指示する。auto-compact のウィンドウは `scripts/window.sh` が設定から求め、1M のモデルの既定値は 400K である。`scripts/guard.sh`（Stop）は、そのターンに手順 5 のコミットがなければ応答の終了を一度だけ止める。コンテキスト量は、ステータスラインの `scripts/statusline.sh` がファイルに書き込む。
+- 要約の誘導: `scripts/precompact.sh`（PreCompact）が、この「書き方の規則」と記録の構成を compaction の要約への追加指示として出力する。あわせて compaction の契機（auto か manual）をファイルに残し、auto のときは `restore.sh` が作業を続けるよう指示する。
+- 自動保存モード: コンテキスト量が auto-compact のウィンドウの 80%（環境変数で変更できる）を超えると、`scripts/nudge.sh`（UserPromptSubmit）が compaction か `/clear` まで毎ターン、記録の更新と `/compact` や `/clear` の推奨を指示する。環境変数 `SAVE_SUGGEST_COMPACT` を `0` にすると、推奨は指示せず、記録の更新だけを指示する。auto-compact のウィンドウは `scripts/window.sh` が設定から求め、1M のモデルの既定値は 400K である。`scripts/guard.sh`（Stop）は、そのターンに手順 5 のコミットがなければ応答の終了を一度だけ止める。コンテキスト量は、ステータスラインの `scripts/statusline.sh` がファイルに書き込む。
 - 設計の根拠: [references/anthropic-docs.md](references/anthropic-docs.md)、[references/context-research.md](references/context-research.md)、[references/github-skills.md](references/github-skills.md)

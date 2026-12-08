@@ -7,6 +7,7 @@
 # ターンの開始時刻を .turn-<セッション ID> に残し、guard.sh（Stop）が記録の更新漏れの判定に使う。
 # しきい値は SAVE_NUDGE_TOKENS（トークン数。300000、300k のように書く）があればそれ、なければ
 # auto-compact のウィンドウの SAVE_NUDGE_PERCENT %（既定 80%。400K のウィンドウなら 320K）とする。
+# SAVE_SUGGEST_COMPACT=0 なら、/compact・/clear を勧めさせず、記録の更新だけを指示する（compaction は auto-compact に任せる）。
 percent=${SAVE_NUDGE_PERCENT:-80}
 sid=$(jq -r '.session_id // empty' 2>/dev/null)
 [ -n "$sid" ] || exit 0
@@ -44,5 +45,9 @@ if [ -n "${first:-}" ]; then
 else
   msg="自動保存モード（${state}）。このターンの作業を終えたら、save スキルの「書き出しの手順」の 1、3〜5 に従い、記録を Edit で更新してコミットする。記録に直すことがなくても、手順 5 のコミットは実行する。"
 fi
-msg="${msg}応答の最後に、/compact か /clear の実行を勧める一行を書く。手順 6 の2行の返答は使わない。"
+if [ "${SAVE_SUGGEST_COMPACT:-1}" = 0 ]; then
+  msg="${msg}手順 6 の2行の返答は使わず、/compact や /clear も勧めない。compaction は auto-compact に任せる。"
+else
+  msg="${msg}応答の最後に、/compact か /clear の実行を勧める一行を書く。手順 6 の2行の返答は使わない。"
+fi
 jq -n --arg msg "$msg" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$msg}}'
