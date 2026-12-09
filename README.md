@@ -8,6 +8,7 @@ penta2himajin が自作したエージェント用のスキルと、ほかの人
 |---|---|---|
 | [`antigravity-cli`](skills/antigravity-cli/SKILL.md) | Google Antigravity CLI（`agy`）を非対話モードで呼び、作業を委任する。`agy` に校正させ、修正案を Claude が判定して適用するモードもある | Claude Code |
 | [`save`](skills/save/SKILL.md) | セッションの作業状態を記録ファイルに書き出して git にコミットし、compaction・/clear・次の起動の後にフックで読み戻す。compaction の要約も同じ構成で書かせる | Claude Code |
+| [`converge`](skills/converge/SKILL.md) | 長く続けたセッションで散らかった話題を棚卸しする。compaction より前を含むログを Sonnet のサブエージェントに読ませ、今の話題から遡る順で、いつ何を話し、どこでどう止まったかを示す | Claude Code |
 | [`research`](skills/research/SKILL.md) | 調べものをバックグラウンドのエージェントに任せ、一次情報に当たった結果を出典付きの Markdown にまとめさせる。mattpocock/skills の research に、エージェント向けの規則を3つ追加した版（[recommendation.md](recommendation.md#research-を微調整した版)） | Claude Code |
 | [`japanese-tech-writing`](skills/japanese-tech-writing/SKILL.md) | 日本語の技術文書の文章規範。k16shikano 氏の gist に微調整を加えた版で、ライセンスは Unlicense（[recommendation.md](recommendation.md#japanese-tech-writing)） | 問わない |
 | [`codex-cli`](skills/codex-cli/SKILL.md) | OpenAI Codex CLI（`astra` / `luna` / `sol`）を呼ぶ。effort は `low` が既定で、`--high` / `--max` も指定できる | Cursor |
@@ -30,7 +31,7 @@ npx skills add penta2himajin/skills --skill save --skill antigravity-cli -g -a c
 
 ### Claude Code のプラグインとして入れる
 
-`antigravity-cli`、`save`、`research`、`japanese-tech-writing` の4つを、1つのプラグインとしてまとめて入れる。
+`antigravity-cli`、`save`、`converge`、`research`、`japanese-tech-writing` の5つを、1つのプラグインとしてまとめて入れる。
 
 ```sh
 claude plugin marketplace add penta2himajin/skills
@@ -57,6 +58,7 @@ Cursor 用の3つのスキルは、スクリプトを直接実行しても使え
 
 - **antigravity-cli**: Antigravity CLI（`agy`）とそのログイン
 - **save**: 下の「save のフック」にあるフックとステータスラインの設定。`jq`、`python3`、`git`
+- **converge**: `python3`。Claude Code のセッションログ（`~/.claude/projects/` の下）を読む
 - **codex-cli**: ChatGPT デスクトップ版か Codex CLI と、ChatGPT のログイン
 - **opencode-go**: OpenCode CLI と OpenCode Go の認証
 - **ollama-cli**: Ollama と、クラウドモデル用の `ollama signin`
